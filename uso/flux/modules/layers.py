@@ -154,7 +154,7 @@ class LoraFluxAttnProcessor(nn.Module):
         self.proj_lora = LoRALinearLayer(dim, dim, rank, network_alpha)
         self.lora_weight = lora_weight
 
-    def __call__(self, attn, x, pe, **attention_kwargs):
+    def forward(self, attn, x, pe, **attention_kwargs):
         qkv = attn.qkv(x) + self.qkv_lora(x) * self.lora_weight
         q, k, v = rearrange(qkv, "B L (K H D) -> K B H L D", K=3, H=self.num_heads)
         q, k = attn.norm(q, k, v)
@@ -269,7 +269,7 @@ class DoubleStreamBlockProcessor(nn.Module):
     def __init__(self):
         super().__init__()
 
-    def __call__(self, attn, img, txt, vec, pe, **attention_kwargs):
+    def forward(self, attn, img, txt, vec, pe, **attention_kwargs):
         img_mod1, img_mod2 = attn.img_mod(vec)
         txt_mod1, txt_mod2 = attn.txt_mod(vec)
 
@@ -411,7 +411,7 @@ class SingleStreamBlockProcessor(nn.Module):
     def __init__(self):
         super().__init__()
 
-    def __call__(
+    def forward(
         self, attn: nn.Module, x: Tensor, vec: Tensor, pe: Tensor, **attention_kwargs
     ) -> Tensor:
 
